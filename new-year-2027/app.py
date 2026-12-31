@@ -5,22 +5,36 @@ from zoneinfo import ZoneInfo
 
 st.set_page_config(page_title="Happy New Year 2027!", page_icon="🎉", layout="centered")
 
+if "surprise" not in st.session_state:
+    st.session_state.surprise = False
+if "play_balloons" not in st.session_state:
+    st.session_state.play_balloons = False
+
 st.markdown("""
 <style>
 .stApp {
-    background: radial-gradient(ellipse at top, #18102b 0%, #0b0917 55%, #05040a 100%) !important;
+    background: radial-gradient(ellipse at top, #18102b 0%, #090714 60%, #040308 100%) !important;
 }
 .block-container {
     max-width: 480px !important;
-    padding-top: 1.4rem !important;
+    padding-top: 0.6rem !important;
     padding-bottom: 2.2rem !important;
     padding-left: 0.9rem !important;
     padding-right: 0.9rem !important;
-    position: relative;
-    z-index: 2;
 }
 #MainMenu, footer, header {visibility: hidden;}
 
+.pill {
+    text-align: center;
+    font-size: 13px;
+    color: #FFE5EC;
+    background: rgba(255, 77, 109, 0.22);
+    border: 1px solid rgba(255, 183, 3, 0.45);
+    border-radius: 999px;
+    padding: 6px 14px;
+    width: fit-content;
+    margin: 0 auto 10px;
+}
 .big-title {
     font-size: clamp(30px, 8vw, 40px);
     font-weight: 800;
@@ -34,19 +48,7 @@ st.markdown("""
     font-size: clamp(15px, 4.3vw, 18px);
     text-align: center;
     color: #F3E8FF;
-    margin: 8px 0 16px;
-    line-height: 1.4;
-}
-.pill {
-    text-align: center;
-    font-size: 13px;
-    color: #FFE5EC;
-    background: rgba(255, 77, 109, 0.22);
-    border: 1px solid rgba(255, 183, 3, 0.45);
-    border-radius: 999px;
-    padding: 6px 14px;
-    width: fit-content;
-    margin: 0 auto 12px;
+    margin: 8px 0 14px;
 }
 
 div.stButton > button {
@@ -56,313 +58,196 @@ div.stButton > button {
     font-size: 17px !important;
     font-weight: 700 !important;
     border: 1px solid #FFD700 !important;
-    background: linear-gradient(135deg, #2a183a, #4a1936) !important;
+    background: linear-gradient(135deg, #3a1638, #7a1c4b) !important;
     color: #FFF5F8 !important;
-}
-
-@keyframes bannerPop {
-    0% { transform: scale(0.6) translateY(16px); opacity: 0; }
-    65% { transform: scale(1.06) translateY(-4px); opacity: 1; }
-    100% { transform: scale(1) translateY(0); opacity: 1; }
 }
 
 .duku-banner {
     background: linear-gradient(135deg, #FF4D6D, #FF758F, #FFB703);
     color: #FFFFFF;
-    padding: 20px 14px;
+    padding: 18px 14px;
     border-radius: 18px;
     text-align: center;
-    font-size: clamp(25px, 7.2vw, 33px);
+    font-size: clamp(24px, 7vw, 32px);
     font-weight: 900;
-    margin: 14px 0;
+    margin: 12px 0;
     box-shadow: 0 10px 28px rgba(255, 77, 109, 0.45);
-    animation: bannerPop 0.65s ease-out;
 }
 
+.scene-3d { perspective: 900px; }
 .sticker-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin: 8px 0 16px;
+    margin: 8px 0 14px;
 }
-.sticker-card {
-    background: rgba(36, 27, 43, 0.86);
+.sticker-card-3d {
+    background: rgba(36, 27, 43, 0.9);
     padding: 12px 6px;
     border-radius: 14px;
     border: 1px solid #FF4D6D;
     text-align: center;
-    backdrop-filter: blur(4px);
+    transform-style: preserve-3d;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
 }
-.sticker-emoji {
-    font-size: 28px;
-    line-height: 1.2;
+.sticker-card-3d:hover {
+    transform: rotateY(14deg) rotateX(10deg) translateZ(12px);
+    box-shadow: 0 16px 30px rgba(255, 77, 109, 0.35);
 }
-.sticker-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #FFE5EC;
-    margin-top: 6px;
-}
+.sticker-emoji { font-size: 28px; line-height: 1.2; transform: translateZ(18px); }
+.sticker-label { font-size: 12px; font-weight: 600; color: #FFE5EC; margin-top: 6px; }
 
-.card {
-    background: rgba(30, 30, 46, 0.88);
+.card-3d {
+    background: rgba(30, 30, 46, 0.92);
     padding: 18px 16px;
     border-radius: 16px;
     border: 1px solid #FFD700;
-    margin: 14px 0;
-    backdrop-filter: blur(5px);
+    margin: 12px 0;
+    transform-style: preserve-3d;
+    transition: transform 0.35s ease;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
 }
-.card h3 {
-    margin-top: 0;
-    font-size: 19px;
-}
-.card p {
-    font-size: 15.5px;
-    line-height: 1.6;
-    margin-bottom: 10px;
-}
+.card-3d:hover { transform: rotateX(4deg) rotateY(-4deg); }
+.card-3d h3 { margin-top: 0; font-size: 19px; }
+.card-3d p { font-size: 15.5px; line-height: 1.6; margin-bottom: 10px; }
 </style>
 """, unsafe_allow_html=True)
 
-def render_night_sky_3d():
-    components.html("""
-    <script>
-    (function() {
-        const doc = window.parent.document;
-        if (doc.getElementById('night-sky-3d')) return;
+def three_d_stage(burst: bool):
+    burst_js = "true" if burst else "false"
+    components.html(f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <style>
+        html, body {{ margin:0; padding:0; overflow:hidden; background:transparent; }}
+        canvas {{ display:block; width:100%; height:245px; border-radius:16px; }}
+      </style>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    </head>
+    <body>
+      <canvas id="c"></canvas>
+      <script>
+        const BURST = {burst_js};
+        const canvas = document.getElementById('c');
+        const renderer = new THREE.WebGLRenderer({{ canvas, alpha: true, antialias: true }});
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-        const canvas = doc.createElement('canvas');
-        canvas.id = 'night-sky-3d';
-        canvas.style.cssText = `
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 0;
-        `;
-        doc.body.prepend(canvas);
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+        camera.position.z = 18;
 
-        const ctx = canvas.getContext('2d');
-        let w, h, cx, cy;
-        const fov = 320;
-        const starCount = 190;
-        const stars = [];
+        // 3D Starfield
+        const starCount = BURST ? 1500 : 900;
+        const pos = new Float32Array(starCount * 3);
+        const colors = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {{
+          pos[i*3]     = (Math.random() - 0.5) * 95;
+          pos[i*3 + 1] = (Math.random() - 0.5) * 65;
+          pos[i*3 + 2] = (Math.random() - 0.5) * 95;
+          const gold = Math.random() > 0.55;
+          colors[i*3]     = 1.0;
+          colors[i*3 + 1] = gold ? 0.85 : 0.45;
+          colors[i*3 + 2] = gold ? 0.22 : 0.65;
+        }}
+        const starGeo = new THREE.BufferGeometry();
+        starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        starGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        const stars = new THREE.Points(
+          starGeo,
+          new THREE.PointsMaterial({{ size: BURST ? 0.72 : 0.46, vertexColors: true, transparent: true, opacity: 0.98 }})
+        );
+        scene.add(stars);
 
-        function resize() {
-            w = canvas.width = window.parent.innerWidth;
-            h = canvas.height = window.parent.innerHeight;
-            cx = w / 2;
-            cy = h / 2;
-        }
-        resize();
-        window.parent.addEventListener('resize', resize);
+        // 3D Moon + Orbit Ring
+        const moon = new THREE.Mesh(
+          new THREE.SphereGeometry(2.6, 32, 32),
+          new THREE.MeshBasicMaterial({{ color: 0xffe5ec }})
+        );
+        moon.position.set(7.5, 4.2, -14);
+        scene.add(moon);
 
-        for (let i = 0; i < starCount; i++) {
-            stars.push({
-                x: (Math.random() - 0.5) * 1400,
-                y: (Math.random() - 0.5) * 1400,
-                z: Math.random() * 900 + 80,
-                speed: 1.2 + Math.random() * 2.1,
-                tint: Math.random() > 0.78 ? '#FFD700' : (Math.random() > 0.5 ? '#FFE5EC' : '#FFFFFF')
-            });
-        }
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(4.2, 0.14, 16, 60),
+          new THREE.MeshBasicMaterial({{ color: BURST ? 0xffd700 : 0xff4d6d, wireframe: true }})
+        );
+        ring.position.set(0, 0, -6);
+        scene.add(ring);
 
-        let shootingStar = null;
-        let tiltX = 0, tiltY = 0;
+        // 3D Star & Spark Burst on Surprise click
+        let burstPoints = null, vels = null;
+        if (BURST) {{
+          const count = 420;
+          const bPos = new Float32Array(count * 3);
+          const bCol = new Float32Array(count * 3);
+          vels = new Float32Array(count * 3);
+          for (let i = 0; i < count; i++) {{
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            const speed = 0.08 + Math.random() * 0.26;
+            vels[i*3]     = speed * Math.sin(phi) * Math.cos(theta);
+            vels[i*3 + 1] = speed * Math.sin(phi) * Math.sin(theta);
+            vels[i*3 + 2] = speed * Math.cos(phi);
+            const isGold = i % 2 === 0;
+            bCol[i*3]     = 1.0;
+            bCol[i*3 + 1] = isGold ? 0.84 : 0.30;
+            bCol[i*3 + 2] = isGold ? 0.10 : 0.48;
+          }}
+          const bGeo = new THREE.BufferGeometry();
+          bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
+          bGeo.setAttribute('color', new THREE.BufferAttribute(bCol, 3));
+          burstPoints = new THREE.Points(
+            bGeo,
+            new THREE.PointsMaterial({{ vertexColors: true, size: 0.95, transparent: true, opacity: 0.95 }})
+          );
+          scene.add(burstPoints);
+        }}
 
-        window.parent.addEventListener('mousemove', (e) => {
-            tiltX = (e.clientX / w - 0.5) * 90;
-            tiltY = (e.clientY / h - 0.5) * 70;
-        }, { passive: true });
+        let dragX = 0, dragY = 0, isDown = false, px = 0, py = 0;
+        canvas.addEventListener('pointerdown', e => {{ isDown = true; px = e.clientX; py = e.clientY; }});
+        window.addEventListener('pointerup', () => {{ isDown = false; }});
+        canvas.addEventListener('pointermove', e => {{
+          if (!isDown) return;
+          dragY += (e.clientX - px) * 0.01;
+          dragX += (e.clientY - py) * 0.01;
+          px = e.clientX; py = e.clientY;
+        }});
 
-        function spawnShootingStar() {
-            shootingStar = {
-                x: Math.random() * w * 0.8,
-                y: Math.random() * h * 0.35,
-                vx: 7 + Math.random() * 4,
-                vy: 3.5 + Math.random() * 2.5,
-                life: 1
-            };
-        }
-        setInterval(() => {
-            if (!shootingStar && Math.random() > 0.35) spawnShootingStar();
-        }, 2800);
+        function animate() {{
+          requestAnimationFrame(animate);
+          stars.rotation.y += BURST ? 0.0055 : 0.0018;
+          stars.rotation.x += BURST ? 0.0022 : 0.0007;
+          ring.rotation.x += BURST ? 0.032 : 0.012;
+          ring.rotation.y += BURST ? 0.042 : 0.018;
+          moon.rotation.y += 0.006;
 
-        function animate() {
-            ctx.clearRect(0, 0, w, h);
+          camera.position.x += (dragY * 8 - camera.position.x) * 0.05;
+          camera.position.y += (-dragX * 6 - camera.position.y) * 0.05;
+          camera.lookAt(0, 0, -4);
 
-            // Soft night glow horizon
-            const grad = ctx.createRadialGradient(cx, h * 0.15, 20, cx, h * 0.5, Math.max(w, h) * 0.75);
-            grad.addColorStop(0, 'rgba(115, 55, 145, 0.16)');
-            grad.addColorStop(1, 'rgba(5, 4, 10, 0)');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, w, h);
-
-            // 3D starfield moving toward camera
-            for (const s of stars) {
-                s.z -= s.speed;
-                if (s.z <= 20) {
-                    s.x = (Math.random() - 0.5) * 1400;
-                    s.y = (Math.random() - 0.5) * 1400;
-                    s.z = 980;
-                }
-                const scale = fov / s.z;
-                const sx = cx + (s.x + tiltX * (1 - s.z / 1000)) * scale;
-                const sy = cy + (s.y + tiltY * (1 - s.z / 1000)) * scale;
-                const size = Math.max(0.6, Math.min(3.4, scale * 1.45));
-                const alpha = Math.max(0.15, Math.min(1, 1.15 - s.z / 1050));
-
-                ctx.globalAlpha = alpha;
-                ctx.fillStyle = s.tint;
-                ctx.beginPath();
-                ctx.arc(sx, sy, size, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Shooting star
-            if (shootingStar) {
-                ctx.globalAlpha = shootingStar.life;
-                const tailX = shootingStar.x - shootingStar.vx * 9;
-                const tailY = shootingStar.y - shootingStar.vy * 9;
-                const streak = ctx.createLinearGradient(tailX, tailY, shootingStar.x, shootingStar.y);
-                streak.addColorStop(0, 'rgba(255,255,255,0)');
-                streak.addColorStop(1, '#FFD700');
-                ctx.strokeStyle = streak;
-                ctx.lineWidth = 2.2;
-                ctx.beginPath();
-                ctx.moveTo(tailX, tailY);
-                ctx.lineTo(shootingStar.x, shootingStar.y);
-                ctx.stroke();
-
-                shootingStar.x += shootingStar.vx;
-                shootingStar.y += shootingStar.vy;
-                shootingStar.life -= 0.025;
-                if (shootingStar.life <= 0) shootingStar = null;
-            }
-
-            ctx.globalAlpha = 1;
-            requestAnimationFrame(animate);
-        }
+          if (burstPoints) {{
+            const arr = burstPoints.geometry.attributes.position.array;
+            for (let i = 0; i < arr.length; i += 3) {{
+              arr[i]   += vels[i];
+              arr[i+1] += vels[i+1];
+              arr[i+2] += vels[i+2];
+              vels[i+1] -= 0.001;
+              if (arr[i+1] < -14) {{
+                arr[i] = 0; arr[i+1] = 0; arr[i+2] = 0;
+                vels[i+1] = 0.08 + Math.random() * 0.14;
+              }}
+            }}
+            burstPoints.geometry.attributes.position.needsUpdate = true;
+          }}
+          renderer.render(scene, camera);
+        }}
         animate();
-    })();
-    </script>
-    """, height=0, width=0)
-
-def trigger_surprise_fx():
-    components.html("""
-    <canvas id="fx" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;"></canvas>
-    <script>
-    const canvas = document.getElementById('fx');
-    const ctx = canvas.getContext('2d');
-    function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-    const colors = ['#FF4D6D', '#FFD700', '#FF758F', '#4CC9F0', '#F72585', '#FFE66D'];
-    const emojis = ['❤️', '💖', '✨', '🎆', '🥳', '💕'];
-    const particles = [];
-
-    for (let i = 0; i < 120; i++) {
-        particles.push({
-            kind: 'confetti',
-            x: Math.random() * canvas.width,
-            y: -20 - Math.random() * 260,
-            vx: (Math.random() - 0.5) * 4,
-            vy: 2.5 + Math.random() * 4.5,
-            size: 6 + Math.random() * 7,
-            rot: Math.random() * Math.PI * 2,
-            vr: (Math.random() - 0.5) * 0.2,
-            color: colors[Math.floor(Math.random() * colors.length)]
-        });
-    }
-
-    for (let i = 0; i < 28; i++) {
-        particles.push({
-            kind: 'emoji',
-            x: Math.random() * canvas.width,
-            y: canvas.height + 20 + Math.random() * 140,
-            vx: (Math.random() - 0.5) * 1.6,
-            vy: -(2.2 + Math.random() * 3.2),
-            size: 18 + Math.random() * 14,
-            text: emojis[Math.floor(Math.random() * emojis.length)]
-        });
-    }
-
-    const bursts = [
-        [canvas.width * 0.25, canvas.height * 0.32],
-        [canvas.width * 0.75, canvas.height * 0.28],
-        [canvas.width * 0.5,  canvas.height * 0.22]
-    ];
-    bursts.forEach(([bx, by], bIdx) => {
-        setTimeout(() => {
-            for (let k = 0; k < 28; k++) {
-                const angle = (Math.PI * 2 * k) / 28;
-                const speed = 2 + Math.random() * 4.2;
-                particles.push({
-                    kind: 'spark',
-                    x: bx,
-                    y: by,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    alpha: 1,
-                    color: colors[(k + bIdx) % colors.length]
-                });
-            }
-        }, bIdx * 280);
-    });
-
-    const start = performance.now();
-    function frame(now) {
-        const elapsed = now - start;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        for (const p of particles) {
-            if (p.kind === 'confetti') {
-                p.x += p.vx;
-                p.y += p.vy;
-                p.rot += p.vr;
-                ctx.save();
-                ctx.translate(p.x, p.y);
-                ctx.rotate(p.rot);
-                ctx.fillStyle = p.color;
-                ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-                ctx.restore();
-            } else if (p.kind === 'emoji') {
-                p.x += p.vx;
-                p.y += p.vy;
-                ctx.font = `${p.size}px sans-serif`;
-                ctx.fillText(p.text, p.x, p.y);
-            } else if (p.kind === 'spark') {
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.06;
-                p.alpha -= 0.022;
-                if (p.alpha > 0) {
-                    ctx.globalAlpha = p.alpha;
-                    ctx.fillStyle = p.color;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.globalAlpha = 1;
-                }
-            }
-        }
-
-        if (elapsed < 3800) {
-            requestAnimationFrame(frame);
-        } else {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-    }
-    requestAnimationFrame(frame);
-    </script>
-    """, height=0, width=0)
-
-render_night_sky_3d()
+      </script>
+    </body>
+    </html>
+    """, height=255)
 
 ist = ZoneInfo("Asia/Kolkata")
 now = datetime.datetime.now(ist)
@@ -377,35 +262,34 @@ else:
 st.markdown('<p class="big-title">🎉 Welcome to 2027! 🎉</p>', unsafe_allow_html=True)
 st.markdown('<p class="sub-text">Ek chhota sa surprise mere pyari Duku ke liye ✨</p>', unsafe_allow_html=True)
 
+three_d_stage(st.session_state.surprise)
+
 if st.button("Click here for 2027 Surprise! 🎁"):
+    st.session_state.surprise = True
+    st.session_state.play_balloons = True
+    st.rerun()
+
+if st.session_state.play_balloons:
     st.balloons()
-    trigger_surprise_fx()
+    st.session_state.play_balloons = False
+
+if st.session_state.surprise:
     st.markdown('<div class="duku-banner">🥳 Happy New Year Duku! ❤️</div>', unsafe_allow_html=True)
     st.success("Naya saal dher saari khushiyan leke aaye! 💕")
 
-st.markdown('<div style="font-size:18px;font-weight:700;margin:14px 0 4px;">💖 Love for Duku</div>', unsafe_allow_html=True)
+st.markdown('<div style="font-size:18px;font-weight:700;margin:14px 0 4px;">💖 Love you Duku</div>', unsafe_allow_html=True)
 st.markdown("""
-<div class="sticker-row">
-    <div class="sticker-card">
-        <div class="sticker-emoji">💌</div>
-        <div class="sticker-label">Forever Yours</div>
-    </div>
-    <div class="sticker-card">
-        <div class="sticker-emoji">🔐</div>
-        <div class="sticker-label">Heart Lock</div>
-    </div>
-    <div class="sticker-card">
-        <div class="sticker-emoji">🤗</div>
-        <div class="sticker-label">Warm Hugs</div>
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
-st.markdown("""
-<div class="card">
+<div class="scene-3d">
+  <div class="sticker-row">
+    <div class="sticker-card-3d"><div class="sticker-emoji">💌</div><div class="sticker-label">Forever Yours</div></div>
+    <div class="sticker-card-3d"><div class="sticker-emoji">🔐</div><div class="sticker-label">Heart Lock</div></div>
+    <div class="sticker-card-3d"><div class="sticker-emoji">🤗</div><div class="sticker-label">Warm Hugs</div></div>
+  </div>
+  <div class="card-3d">
     <h3>💌 Message for Duku</h3>
     <p>Tum meri life ka sabse beautiful part ho. Tumhari smile meri happiness hai aur tumhara saath meri favourite feeling.</p>
     <p>Bas hamesha aise hi mere saath rehna. ❤️</p>
     <p><b>You are my favourite person! 🫶💕</b></p>
+  </div>
 </div>
 """, unsafe_allow_html=True)
