@@ -1,5 +1,6 @@
 import streamlit as st
 import datetime
+from zoneinfo import ZoneInfo
 
 # Page setup
 st.set_page_config(page_title="Happy New Year 2027!", page_icon="🎉", layout="centered")
@@ -90,14 +91,16 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# Countdown to 2027 (Local)
-now = datetime.datetime.now()
-new_year_2027 = datetime.datetime(2027, 1, 1, 0, 0, 0)
+# Countdown to 2027 (IST)
+ist = ZoneInfo("Asia/Kolkata")
+now = datetime.datetime.now(ist)
+new_year_2027 = datetime.datetime(2027, 1, 1, 0, 0, 0, tzinfo=ist)
 remaining = new_year_2027 - now
 
 if remaining.total_seconds() > 0:
-    hours = int(remaining.total_seconds() // 3600)
-    minutes = int((remaining.total_seconds() % 3600) // 60)
+    total_mins = int(remaining.total_seconds() // 60)
+    hours = total_mins // 60
+    minutes = total_mins % 60
     st.markdown(f'<div class="countdown-pill">⏳ 2027 mein bas <b>{hours}h {minutes}m</b> baaki hain!</div>', unsafe_allow_html=True)
 else:
     st.markdown('<div class="countdown-pill">✨ 2027 shuru ho chuka hai!</div>', unsafe_allow_html=True)
@@ -118,7 +121,7 @@ if surprise_clicked:
     st.success("Naya saal dher saari khushiyan, success aur mast trips leke aaye! 💕")
 
 # Love Stickers Section (SVG stickers with gentle bounce)
-st.subheader("💖 ")
+st.subheader("💖 Love for Duku")
 col1, col2, col3 = st.columns(3)
 
 with col1:
