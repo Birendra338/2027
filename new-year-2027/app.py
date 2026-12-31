@@ -275,9 +275,9 @@ if st.session_state.play_balloons:
 
 if st.session_state.surprise:
     st.markdown('<div class="duku-banner">🥳 Happy New Year Duku! ❤️</div>', unsafe_allow_html=True)
-    st.success("Naya saal dher saari khushiyan leke aaye! 💕")
+    st.success("Naya saal dher saari khushiyan leke aaye apka leye! 💕")
 
-st.markdown('<div style="font-size:18px;font-weight:700;margin:14px 0 4px;">💖 Love you Duku</div>', unsafe_allow_html=True)
+st.markdown('<div style="font-size:18px;font-weight:700;margin:14px 0 4px;">💖 I Love you Duku</div>', unsafe_allow_html=True)
 st.markdown("""
 <div class="scene-3d">
   <div class="sticker-row">
